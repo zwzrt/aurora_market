@@ -2,7 +2,7 @@
   "id": "theme-background",
   "name": "自定义背景",
   "description": "给软件铺一张自定义背景图，透明度与模糊在设置里调",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "kind": "bundle",
   "capabilities": ["ui"],
   "slots": ["app.background", "app.settings"],

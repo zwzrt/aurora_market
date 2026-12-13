@@ -37,18 +37,29 @@
       'background-position:center',
       'background-size:cover',
       'background-repeat:no-repeat',
-      'transition:opacity .18s ease',
+      'transition:filter .18s ease, transform .18s ease',
     ].join(';')
     document.body.appendChild(layer)
+
+    // 界面本身是透明的（宿主为背景层让出底层），可读性由这层主题色遮罩负责：
+    // 透明度越高遮罩越淡，100% 时壁纸完全露出。
+    var mask = document.createElement('div')
+    mask.style.cssText = [
+      'position:fixed',
+      'inset:0',
+      'background:var(--bg, rgba(8, 8, 10, 0.82))',
+      'transition:opacity .18s ease',
+    ].join(';')
+    document.body.appendChild(mask)
 
     function paint(values) {
       var opacity = clamp(values.opacity, 0, 1, DEFAULT_OPACITY)
       var blur = clamp(values.blur, 0, 40, 0)
       layer.style.backgroundImage = 'url("' + imageUrl(values.image) + '")'
-      layer.style.opacity = String(opacity)
       layer.style.filter = blur > 0 ? 'blur(' + blur + 'px)' : 'none'
       // 模糊会让边缘发虚，放大一圈把边补上。
       layer.style.transform = blur > 0 ? 'scale(1.06)' : 'none'
+      mask.style.opacity = String(1 - opacity)
     }
 
     // 先用默认壁纸铺上，读到用户的图再换，避免闪一下白底。
