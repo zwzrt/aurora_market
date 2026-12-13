@@ -1,16 +1,20 @@
 {
-  "version": "0.1.0",
-  "download": "https://github.com/zwzrt/aurora/releases/latest",
+  "version": "",
+  "download": "",
+  "beta": {
+    "version": "0.0.1",
+    "download": "https://github.com/zwzrt/aurora-release/raw/main/desktop/0.0.1/aurora-workbench-setup-0.0.1-amd64.exe"
+  },
   "releases": [
     {
-      "version": "0.1.0",
+      "version": "0.0.1",
       "date": "2026-12-13",
       "items": [
-        "插件宿主重构：背景层与设置面板改由插件自己实现",
-        "插件数据改由宿主托管，支持任意 JSON 值",
-        "插件市场索引改走 raw 地址，避免 CDN 缓存旧版本",
+        "首个测试版：插件市场支持 git 源安装、更新与移除",
+        "插件宿主重构：背景层与设置面板由插件自己实现",
+        "插件数据由宿主托管，支持任意 JSON 值",
         "设置新增「关于」：当前版本、检查更新与更新日志",
-        "插件安装按钮按动作显示进度文案"
+        "支持 Beta 渠道：关于页可切换是否接收测试版"
       ]
     }
   ]
