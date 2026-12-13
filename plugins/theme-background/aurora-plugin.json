@@ -1,0 +1,10 @@
+{
+  "id": "theme-background",
+  "name": "自定义背景",
+  "description": "给软件铺一张自定义背景图，可调透明度与模糊",
+  "version": "1.0.0",
+  "kind": "bundle",
+  "capabilities": ["ui"],
+  "slots": ["app.background"],
+  "entry": "main.js"
+}
