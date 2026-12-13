@@ -93,8 +93,9 @@
     actions.appendChild(clearButton)
     actions.appendChild(hint)
 
+    // 滑杆本身是 0~100（百分比），存进 storage 的 opacity 是 0~1。
     var opacity = slider('透明度', 0, 100, 1, function (value) {
-      return Math.round(value * 100) + '%'
+      return Math.round(value) + '%'
     })
     var blur = slider('模糊', 0, 40, 0, function (value) {
       return Math.round(value) + 'px'
