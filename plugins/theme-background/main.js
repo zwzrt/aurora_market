@@ -4,7 +4,10 @@
 // 图片以 data URL 存进宿主提供的 storage（只存在本机）。
 ;(function () {
   var plugin = aurora.plugin
-  var DEFAULT_IMAGE = 'assets/wallpaper.svg'
+  var DEFAULT_IMAGES = {
+    dark: 'assets/wallpaper.svg',
+    light: 'assets/wallpaper-light.svg',
+  }
   var DEFAULT_OPACITY = 0.22
 
   if (plugin.slot === 'app.background') {
@@ -19,12 +22,31 @@
     return Math.min(high, Math.max(low, number))
   }
 
+  // 宿主切换主题时会把当前的 --bg 推给插件，按它的亮度判断深浅，
+  // 选对应的默认壁纸：深色壁纸铺在浅色主题里会整体发灰。
+  function currentTheme() {
+    var value = window.getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+    var hex = /^#([0-9a-f]{6})$/i.exec(value)
+    if (hex) {
+      var number = parseInt(hex[1], 16)
+      var luma = 0.2126 * ((number >> 16) & 255) + 0.7152 * ((number >> 8) & 255) + 0.0722 * (number & 255)
+      return luma > 128 ? 'light' : 'dark'
+    }
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light'
+      : 'dark'
+  }
+
+  function defaultImage() {
+    return plugin.baseUrl + DEFAULT_IMAGES[currentTheme()]
+  }
+
   // 只放行图片类地址，避免存储里的脏数据把样式写坏。
   function imageUrl(value) {
     if (typeof value === 'string' && /^(data:image\/|https?:\/\/|aurora-plugin:\/\/)/i.test(value)) {
       return value
     }
-    return plugin.baseUrl + DEFAULT_IMAGE
+    return defaultImage()
   }
 
   /* ───────────────────── 背景层 ───────────────────── */
@@ -52,15 +74,26 @@
     ].join(';')
     document.body.appendChild(mask)
 
+    var current = {}
+
     function paint(values) {
-      var opacity = clamp(values.opacity, 0, 1, DEFAULT_OPACITY)
-      var blur = clamp(values.blur, 0, 40, 0)
-      layer.style.backgroundImage = 'url("' + imageUrl(values.image) + '")'
+      current = values || current
+      var opacity = clamp(current.opacity, 0, 1, DEFAULT_OPACITY)
+      var blur = clamp(current.blur, 0, 40, 0)
+      layer.style.backgroundImage = 'url("' + imageUrl(current.image) + '")'
       layer.style.filter = blur > 0 ? 'blur(' + blur + 'px)' : 'none'
       // 模糊会让边缘发虚，放大一圈把边补上。
       layer.style.transform = blur > 0 ? 'scale(1.06)' : 'none'
       mask.style.opacity = String(1 - opacity)
     }
+
+    // 主题切换时宿主的桥接会先写入新的 CSS 变量，这里再重绘一次，
+    // 让默认壁纸跟着换成深色 / 浅色版本。
+    window.addEventListener('message', function (event) {
+      var data = event.data
+      if (!data || data.type !== 'theme') return
+      paint(current)
+    })
 
     // 先用默认壁纸铺上，读到用户的图再换，避免闪一下白底。
     paint({})
